@@ -35,7 +35,7 @@ function renderToday() {
       <div class="body">
         <div class="hint" data-hint="${i}">${i > 0 && previousBad(day, i) ? '前回の悪い種：' + esc(previousBad(day, i)) : ''}</div>
         <label>観察内容（良い種TOP10から）</label>
-        <input type="text" list="seeds" data-f="theme" value="${esc(s.theme)}" placeholder="選ぶか、自由に入力">
+        <input type="text" class="pick" data-f="theme" readonly value="${esc(s.theme)}" placeholder="タップして選ぶ">
         <label>＋ 良い種</label>
         <textarea data-f="good">${esc(s.good)}</textarea>
         <label>－ 悪い種</label>
@@ -49,7 +49,6 @@ function renderToday() {
     <div class="row"><h1>6 TIME BOOK</h1>
       ${isToday ? '' : '<button class="btn" id="goToday">今日に戻る</button>'}</div>
     <div class="dateline">${esc(formatDateJa(state.date))}</div>
-    <datalist id="seeds">${settings.seeds.map((s) => `<option value="${esc(s)}">`).join('')}</datalist>
     <div class="card">
       <label>今日の意図や目的</label>
       <textarea data-d="intention">${esc(day.intention)}</textarea>
@@ -82,6 +81,45 @@ $app.addEventListener('input', (e) => {
   } else if (state.tab === 'settings') {
     saveSettingsFromForm();
   }
+});
+
+
+// 観察内容のピッカー（下から出る一覧）
+function setTheme(input, value) {
+  input.value = value;
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+}
+function closeSheet() {
+  const el = document.getElementById('sheet');
+  if (el) el.remove();
+}
+function openSheet(input) {
+  closeSheet();
+  const seeds = store.getSettings().seeds;
+  const el = document.createElement('div');
+  el.id = 'sheet';
+  el.innerHTML = `<div class="sheet-bg"></div><div class="sheet-body" role="dialog" aria-label="観察内容を選ぶ">
+    <h2>観察内容を選ぶ</h2>
+    ${seeds.map((x, i) => `<button type="button" class="opt${x === input.value ? ' on' : ''}" data-v="${i}"><b>${i + 1}</b>${esc(x)}</button>`).join('')}
+    <button type="button" class="opt free" data-free>✎ 自由に入力する</button>
+    ${input.value ? '<button type="button" class="opt free" data-clear>選択を消す</button>' : ''}
+    <button type="button" class="btn" data-close>閉じる</button></div>`;
+  el.addEventListener('click', (e) => {
+    const t = e.target.closest('button, .sheet-bg');
+    if (!t) return;
+    if (t.dataset.v !== undefined) { setTheme(input, seeds[Number(t.dataset.v)]); closeSheet(); }
+    else if (t.dataset.clear !== undefined) { setTheme(input, ''); closeSheet(); }
+    else if (t.dataset.free !== undefined) { closeSheet(); input.readOnly = false; input.focus(); }
+    else closeSheet();
+  });
+  document.body.appendChild(el);
+}
+$app.addEventListener('click', (e) => {
+  const t = e.target;
+  if (t.matches && t.matches('input.pick') && t.readOnly) openSheet(t);
+});
+$app.addEventListener('focusout', (e) => {
+  if (e.target.matches && e.target.matches('input.pick')) e.target.readOnly = true;
 });
 
 function renderHistory() {
@@ -135,6 +173,7 @@ function saveSettingsFromForm() {
 }
 
 function render() {
+  closeSheet();
   document.querySelectorAll('#tabs button').forEach((b) => b.setAttribute('aria-current', String(b.dataset.tab === state.tab)));
   ({ today: renderToday, history: renderHistory, settings: renderSettings })[state.tab]();
   window.scrollTo(0, 0);

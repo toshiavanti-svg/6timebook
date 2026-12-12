@@ -37,3 +37,13 @@ button.btn.primary { background:var(--ink); color:#fff; }
 #tabs button[aria-current=true] { color:#fff; background:var(--ink); }
 #warn { position:sticky; top:0; z-index:5; background:var(--hint); color:#fff; padding:8px 12px; font-size:14px; }
 #warn[hidden] { display:none; }
+
+input.pick { cursor:pointer; background:#f6f6f6; font-weight:700; }
+#sheet { position:fixed; inset:0; z-index:20; }
+.sheet-bg { position:absolute; inset:0; background:rgba(0,0,0,.45); }
+.sheet-body { position:absolute; left:0; right:0; bottom:0; max-height:85vh; overflow:auto; background:#fff; border-radius:18px 18px 0 0; padding:16px 12px calc(16px + env(safe-area-inset-bottom)); max-width:640px; margin:0 auto; }
+.opt { display:flex; align-items:center; gap:10px; width:100%; text-align:left; font:inherit; min-height:52px; padding:8px 12px; margin:0 0 8px; border:2px solid var(--line); border-radius:12px; background:#fff; color:var(--ink); }
+.opt b { flex:none; width:26px; height:26px; border-radius:50%; background:var(--ink); color:#fff; font-size:13px; display:flex; align-items:center; justify-content:center; }
+.opt.on { background:var(--ink); color:#fff; } .opt.on b { background:#fff; color:var(--ink); }
+.opt.free { border-style:dashed; font-weight:700; }
+.sheet-body .btn { width:100%; margin-top:4px; }
